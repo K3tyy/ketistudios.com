@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head><script>if (location.pathname.indexOf('/erasmusgo') !== 0) location.replace('/');</script>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <title>ErasmusGo – Erasmus+ youth exchanges, training courses & ESC volunteering</title>
+    <meta name="description" content="Find funded Erasmus+ youth exchanges, training courses and European Solidarity Corps volunteering open for your country. Travel, food and accommodation covered. Free, no ads." />
+    <meta name="theme-color" content="#1D4ED8" />
+    <link rel="manifest" href="/erasmusgo/manifest.json" />
+    <link rel="icon" type="image/png" href="/erasmusgo/icon-192.png" />
+    <link rel="apple-touch-icon" href="/erasmusgo/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ErasmusGo" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ErasmusGo – funded travel, training & volunteering in Europe" />
+    <meta property="og:description" content="Erasmus+ youth exchanges, training courses and ESC volunteering open for your country, in one place." />
+    <meta property="og:url" content="https://ketistudios.com/erasmusgo/" />
+    <meta property="og:image" content="https://ketistudios.com/erasmusgo/icon-512.png" />
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+        background: #dbe4f0;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* Wide screens: show the app as a centred column instead of stretching it across the monitor. */
+      @media (min-width: 700px) {
+        #root {
+          max-width: 560px;
+          margin: 0 auto;
+          box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 10px 40px rgba(15, 23, 42, 0.18);
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #050914;
+        }
+      }
+    </style>
+    <script>
+      // Windows has no colour flag emoji (🇸🇮 shows as "SI"). There only, add a flag-only font
+      // (Twemoji country flags, CC-BY 4.0) to the font families the app uses. unicode-range makes the
+      // browser use it just for flag characters; every other letter keeps its normal font.
+      if (/Windows/.test(navigator.userAgent)) {
+        var src = "url('/erasmusgo/fonts/TwemojiCountryFlags.woff2') format('woff2')";
+        var range = 'U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F';
+        var families = ['BlinkMacSystemFont', 'PixelifySans_400Regular', 'PixelifySans_500Medium', 'PixelifySans_600SemiBold', 'PixelifySans_700Bold'];
+        var css = families.map(function (f) {
+          return "@font-face{font-family:'" + f + "';src:" + src + ';unicode-range:' + range + ';font-display:swap}';
+        }).join('');
+        var style = document.createElement('style');
+        style.textContent = css;
+        document.head.appendChild(style);
+      }
+    </script>
+  <meta name="theme-color" content="#1D4ED8">
+<link rel="icon" href="/erasmusgo/favicon.ico"/></head>
+
+  <body>
+    <noscript>ErasmusGo needs JavaScript. Please enable it to see the projects.</noscript>
+    <div id="root"></div>
+  <script src="/erasmusgo/_expo/static/js/web/index-83b59f58d7628b3d221daa7e1989ed7d.js" defer></script>
+</body>
+</html>
