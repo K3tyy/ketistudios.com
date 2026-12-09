@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Review project · ErasmusGo</title>
+<link rel="icon" href="../icon.png">
+<!-- Admin review page, opened from the "New project to review" email. The id + signed token in the link are the
+     permission; this page only shows the project and sends Approve / Reject to the review-project Edge Function. -->
+<style>
+:root { --bg: #f4f8ff; --card: #ffffff; --text: #1b2433; --muted: #5b6678; --primary: #1D4ED8; --line: #dfe6f1; --ok: #15803d; --bad: #b91c1c; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1520; --card: #172031; --text: #e8edf5; --muted: #9aa6b8; --primary: #7cb6ff; --line: #26324a; --ok: #4ade80; --bad: #f87171; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 56px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; margin-top: 14px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+.muted { color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+td { padding: 5px 0; vertical-align: top; }
+td:first-child { color: var(--muted); width: 130px; padding-right: 12px; }
+a { color: var(--primary); word-break: break-all; }
+.desc { white-space: pre-wrap; }
+.buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+button { border: 0; border-radius: 999px; padding: 13px 26px; font-size: 16px; font-weight: 700; cursor: pointer; color: #fff; }
+.approve { background: var(--ok); } .reject { background: var(--bad); }
+button:disabled { opacity: .5; cursor: default; }
+.status { font-weight: 700; margin-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Review project</h1>
+  <p class="muted" id="msg">Loading…</p>
+  <div id="box"></div>
+</main>
+<script>
+const FN = 'https://knbbqvmgkcqopbbrbzah.supabase.co/functions/v1/review-project';
+const q = new URLSearchParams(location.search);
+const id = q.get('id') || '', t = q.get('t') || '';
+const msg = document.getElementById('msg'), box = document.getElementById('box');
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const link = (u) => (u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>` : '—');
+const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
+
+async function load() {
+  try {
+    const res = await fetch(`${FN}?id=${encodeURIComponent(id)}&t=${encodeURIComponent(t)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not load');
+    const s = data.submission, p = s.project;
+    msg.textContent = `Sent ${new Date(s.created_at).toLocaleString()} · current status: ${p.status}`;
+    box.innerHTML = `
+      <div class="card">
+        <h2 style="margin:0 0 10px">${esc(p.title)}</h2>
+        <table>
+          ${row('Type', esc(data.submission.typeLabel))}
+          ${row('Where', `${esc(p.city)}, ${esc(p.country_code)}`)}
+          ${row('Dates', `${esc(p.start_date)} → ${esc(p.end_date)}`)}
+          ${row('Deadline', esc(String(p.deadline).slice(0, 10)))}
+          ${row('Ages', `${esc(p.age_min)}–${esc(p.age_max)}`)}
+          ${row('Open for', esc((p.eligible_countries || []).join(', ')))}
+          ${row('Travel max', `€${esc(p.travel_max_eur)}`)}
+          ${row('Organisation', esc(p.organizer_name))}
+          ${row('<b>Proof</b>', link(s.proof_url))}
+          ${row('Contact', `<a href="mailto:${esc(s.contact_email)}">${esc(s.contact_email)}</a>`)}
+          ${row('Apply form', link(p.application_form_url))}
+          ${row('Infopack', link(p.infopack_url))}
+          ${s.note ? row('Note', esc(s.note)) : ''}
+        </table>
+        <h3>Description</h3>
+        <div class="desc">${esc(p.description)}</div>
+        <div class="buttons">
+          <button class="approve" onclick="decide('approve')">✓ Approve &amp; publish</button>
+          <button class="reject" onclick="decide('reject')">✕ Reject</button>
+        </div>
+        <div class="status" id="status"></div>
+      </div>`;
+  } catch (e) {
+    msg.textContent = e.message;
+  }
+}
+
+async function decide(action) {
+  if (action === 'reject' && !confirm('Reject this project? The organisation gets a short email.')) return;
+  document.querySelectorAll('button').forEach((b) => (b.disabled = true));
+  const status = document.getElementById('status');
+  status.textContent = 'Saving…';
+  try {
+    const res = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, t, action }) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    status.innerHTML = data.result === 'approved'
+      ? `✅ Published. <a href="${esc(data.projectUrl)}" target="_blank" rel="noopener">See it on ErasmusGo</a>. The organisation got an email.`
+      : '✕ Rejected. The organisation got an email.';
+    msg.textContent = `Current status: ${data.result}`;
+  } catch (e) {
+    status.textContent = e.message;
+  }
+  document.querySelectorAll('button').forEach((b) => (b.disabled = false));
+}
+
+if (!id || !t) msg.textContent = 'Open this page from the link in the review email.';
+else load();
+</script>
+</body>
+</html>
