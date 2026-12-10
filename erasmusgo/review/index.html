@@ -59,10 +59,11 @@ async function load() {
           ${row('Type', esc(data.submission.typeLabel))}
           ${row('Where', `${esc(p.city)}, ${esc(p.country_code)}`)}
           ${row('Dates', `${esc(p.start_date)} → ${esc(p.end_date)}`)}
-          ${row('Deadline', esc(String(p.deadline).slice(0, 10)))}
+          ${row('Deadline', p.deadline_tba ? 'Not set yet (listed until the day before it starts)' : esc(String(p.deadline).slice(0, 10)))}
           ${row('Ages', `${esc(p.age_min)}–${esc(p.age_max)}`)}
           ${row('Open for', esc((p.eligible_countries || []).join(', ')))}
-          ${row('Travel max', `€${esc(p.travel_max_eur)}`)}
+          ${row('Travel', (p.travel_by_country && Object.keys(p.travel_by_country).length ? Object.entries(p.travel_by_country).map(([c, v]) => esc(c) + ' €' + esc(v)).join(', ') : 'max €' + esc(p.travel_max_eur)) + '<br>Green travel extra: ' + (p.green_travel_top_up ? 'yes' : 'no'))}
+          ${row('Covered', 'Accommodation: ' + (p.covers_accommodation ? 'yes' : '<b>no</b>') + ' · Food: ' + (p.covers_meals ? 'yes' : '<b>no</b>') + ' · Fee: ' + (p.participation_fee_eur > 0 ? '<b>€' + esc(p.participation_fee_eur) + '</b>' : 'none'))}
           ${row('Organisation', esc(p.organizer_name))}
           ${row('<b>Proof</b>', link(s.proof_url))}
           ${row('Contact', `<a href="mailto:${esc(s.contact_email)}">${esc(s.contact_email)}</a>`)}
